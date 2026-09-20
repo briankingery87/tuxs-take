@@ -221,7 +221,7 @@ const RANKINGS = [].concat(
   check(geo.main === '1560px' && geo.top === '1560px' && geo.foot === '1560px',
         'shell column is 1560px everywhere, like Ask the Atlas: ' + JSON.stringify(geo));
 
-  /* home: the intro, the question cards and the three sibling apps */
+  /* home: the intro, the question cards and the four surfaces */
   const hTxt = await page.textContent('#m-home');
   check(/The dog has notes/.test(hTxt), 'home leads with the intro, not a page question');
   check(/The dog is real/.test(hTxt), 'home states the fictional-analyst line up front');
@@ -230,11 +230,33 @@ const RANKINGS = [].concat(
   const qstats = await page.locator('#m-home .qcard .qstat b').allTextContents();
   check(qstats.length === 4 && qstats.every(t=>/\d/.test(t)),
         'every question card carries a live number: ' + qstats.join(' / '));
-  check(await page.locator('#m-home .sib').count() === 3, 'three sibling-app cards');
-  const sibs = await page.locator('#m-home .sib h4').allTextContents();
-  check(sibs[0].includes('Experience') && sibs[1].includes('Ask the Atlas') && sibs[2].includes('Tux'),
-        'sibling order is Experience, Ask the Atlas, Tux: ' + sibs.join(' | '));
-  check(await page.locator('#m-home .sib.youarehere h4').count() === 1, 'Tux card is flagged "you are here"');
+  /* THE FOUR SURFACES (2026-09-20, BK). Was three cards below the questions, in a
+     layout of its own; The Film Room was missing and the row was five questions
+     down the page. It is now the same component Ask the Atlas uses, seated
+     directly under the hero. Order, count and position are all asserted because
+     each one was wrong before. */
+  const apps = await page.locator('#m-home .appgrid > .card .cardtitle').allTextContents();
+  check(apps.length === 4, 'four surface cards, not three (got ' + apps.length + ')');
+  check(/Experience/.test(apps[0]) && /Ask the Atlas/.test(apps[1]) &&
+        /Tux/.test(apps[2]) && /Film Room/.test(apps[3]),
+        'order is Experience, Ask the Atlas, Tux, Film Room: ' + apps.join(' | '));
+  check(await page.locator('#m-home .appgrid > .card.youarehere .cardtitle').count() === 1,
+        'the Tux card is the only one flagged "you are here"');
+  check(await page.locator('#m-home .appgrid > .card .half-h .badge.role').count() === 4,
+        'every card carries a role badge as well as a build badge');
+  /* the row sits ABOVE the questions - the whole point of moving it */
+  const appsFirst = await page.evaluate(() => {
+    const g = document.querySelector('#m-home .appgrid');
+    const q = document.querySelector('#m-home .qcards');
+    return (g && q) ? (g.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 : null;
+  });
+  check(appsFirst === true, 'the four surfaces come before "Start with a question"');
+  /* each card ends in its own launch control, and three of them are real links */
+  const hrefs = await page.locator('#m-home .appgrid .cardgo a').evaluateAll(
+    as => as.map(a => a.getAttribute('href')));
+  check(hrefs.length >= 4 && hrefs.every(h => /^https:\/\//.test(h)),
+        'every launch button is an absolute https link: ' + hrefs.length + ' links');
+  check(hrefs.some(h => /film-room/.test(h)), 'The Film Room is reachable from the home row');
 
   /* ---- division + conference, the same filter on three pages (2026-09-18) ----
      Written once in the app so the pages cannot drift; tested on all three so a

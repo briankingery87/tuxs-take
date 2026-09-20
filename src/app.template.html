@@ -492,16 +492,60 @@ label.fl select{font-size:13px;font-weight:700}
 .qcard .go i{font-style:normal;transition:transform .15s}
 .qcard:hover .go i{transform:translateX(3px)}
 
-.sibs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
-.sib{display:flex;flex-direction:column;min-width:0}
-.sib .badge{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:900;
-  border:1px solid var(--line-strong);border-radius:999px;padding:2px 9px;color:var(--ink-3);align-self:flex-start}
-.sib .badge.cfg{border-color:var(--accent-deep);color:var(--accent)}
-.sib .badge.cus{border-color:var(--alert);color:var(--alert)}
-.sib h4{font-size:18px;margin:8px 0 6px}
-.sib ul{margin:9px 0 0;padding-left:18px;color:var(--ink-2);font-size:12px}
-.sib li{margin:3px 0}
-.sib .go{margin-top:auto;padding-top:13px}
+/* ---------- the four surfaces (ported from Ask the Atlas, 2026-09-20 BK) ----------
+   The row used to be three cards sitting BELOW the question cards, in a layout of
+   its own. Two problems with that: The Film Room was missing entirely, and a reader
+   who arrived on Tux's Take had to scroll past five questions before learning the
+   other three surfaces existed. It is now the same component Ask the Atlas uses,
+   directly under the hero, so the four apps read identically whichever one you
+   land on first.
+
+   FOUR ACROSS. At four the cards are ~370px on a wide screen, which is narrow
+   enough that the prose has to stay short - see the copy in each card. */
+.appgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.appgrid > .card{display:flex;flex-direction:column;min-width:0}
+@media (max-width:1500px){ .appgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){  .appgrid{grid-template-columns:minmax(0,1fr)} }
+
+/* TWO BADGES, TWO QUESTIONS.
+   Left says HOW it was built - configured, or custom code. Right says WHAT it is
+   for. Different axes: collapsing them into one badge is what made "Custom" and
+   "Analytics" read as alternatives when The Film Room is both. The pair gets its
+   own row above the title, because a title plus two badges will not sit on one
+   line at 370px. */
+.half-h{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:6px;flex-wrap:wrap}
+.half-h .badge{font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;
+  border-radius:4px;font-weight:900}
+.cardtitle{margin:0 0 10px;font-size:15px;font-weight:900;letter-spacing:.02em;color:var(--accent)}
+.card.youarehere .cardtitle{color:var(--alert)}
+.badge.cfg{background:rgba(159,182,198,.18);color:#C4D4DE}
+.badge.cus{background:rgba(242,100,48,.20);color:#F08A5D}
+.badge.cus.here{background:var(--alert);color:#12202C}
+/* the role badge is outlined rather than filled - it labels, it does not shout,
+   and it keeps the you-are-here card the loudest thing in the row */
+.badge.role{background:transparent;border:1px solid var(--line-strong);color:var(--ink-2);font-weight:800}
+.badge.role.exp{border-color:rgba(159,182,198,.45);color:#C4D4DE}
+.badge.role.ask{border-color:rgba(242,100,48,.55);color:#F08A5D}
+.badge.role.post{border-color:rgba(47,161,115,.6);color:#57C79A}
+.badge.role.film{border-color:rgba(159,120,232,.6);color:#B79BF0}
+.road{margin:0;padding-left:18px;color:var(--ink-2);font-size:12px}
+.road li{margin-bottom:7px}
+.road b{color:var(--ink)}
+/* Every card ends in the same launch block and the PRIMARY button is always its
+   last child. Stacking rather than wrapping is what keeps the four primaries on
+   one baseline: a card with a secondary link would otherwise wrap it onto a
+   second line and lift its primary ~44px above the others. Secondary links go
+   first in the DOM for that reason. */
+.cardgo{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;
+  align-items:flex-start;gap:8px}
+.btn{background:rgba(77,195,232,.12);border:1px solid rgba(77,195,232,.45);color:var(--accent);
+  padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.04em}
+.btn:hover{background:rgba(77,195,232,.22)}
+.btn.solid{background:var(--accent);color:#0F2B46;border-color:var(--accent)}
+.btn.ghost{background:transparent;border-color:var(--line-strong);color:var(--ink-2)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--accent)}
+.cardgo .btn{display:inline-block;text-decoration:none}
 .youarehere{border-color:var(--alert);
   box-shadow:0 0 0 1px var(--alert), 0 0 26px rgba(242,100,48,.16);
   background:linear-gradient(180deg,rgba(242,100,48,.09),rgba(242,100,48,0) 130px), var(--panel)}
@@ -756,7 +800,9 @@ const SVC = {
 const ITEM = { recaps:'d086e18de78745479a0cbffccdf473c0', teams:'8e69edf90e734165b2adb24d4437d02d' };
 const ITEM_URL = id => 'https://www.arcgis.com/home/item.html?id=' + id;
 const ATLAS = { ask:'https://briankingery87.github.io/ask-the-atlas/',
-                exb:'https://experience.arcgis.com/experience/99f6d8062d3943c08aa7728d209060ff/' };
+                film:'https://briankingery87.github.io/film-room/',
+                exb:'https://experience.arcgis.com/experience/99f6d8062d3943c08aa7728d209060ff/',
+                exbStory:'https://experience.arcgis.com/experience/99f6d8062d3943c08aa7728d209060ff/page/Page?views=Making-of-the-Atlas' };
 
 /* Only the fields the app actually uses. Payload size is the main cost of this
    architecture and outFields=* is how pages get slow as the season grows. */
@@ -1825,6 +1871,71 @@ function renderHome(el){
       '</div>' +
     '</div>' +
 
+    '<div class="appgrid" style="margin-bottom:16px">' +
+      '<div class="card">' +
+        '<div class="half-h"><span class="badge cfg">Configurable</span>' +
+          '<span class="badge role exp">Explore</span></div>' +
+        '<h3 class="cardtitle">The CFB Atlas Experience</h3>' +
+        '<p class="sub tiny" style="margin:0 0 12px">Layer-first. Pick a view, turn layers on, click a ' +
+        'feature, read the popup. It is the place to <b>explore</b> - fan territories, empires, ' +
+        'recruiting flows, travel demand, the Top 25, the core map with everything on it.</p>' +
+        '<ul class="road"><li>Nine web maps and four dashboards, all authored</li>' +
+            '<li>Arcade popups carry the narrative and the placeholder rules</li>' +
+            '<li>Changes are made by configuration, not code</li></ul>' +
+        '<div class="cardgo">' +
+          '<a class="btn ghost" href="'+ATLAS.exbStory+'" target="_blank" rel="noopener" ' +
+            'title="The build story - how the whole Atlas was made">See how it all started &rarr;</a>' +
+          '<a class="btn solid" href="'+ATLAS.exb+'" target="_blank" rel="noopener" ' +
+            'title="Opens the ArcGIS Experience Builder app in a new tab.">Open the Experience &rarr;</a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="half-h"><span class="badge cus">Custom</span>' +
+          '<span class="badge role ask">Question-first</span></div>' +
+        '<h3 class="cardtitle">Ask the Atlas</h3>' +
+        '<p class="sub tiny" style="margin:0 0 12px">Question-first, and it looks <b>forward</b>. Whose ' +
+        'country do you live in, who wins the argument, how hard is the road, what should you actually ' +
+        'watch this weekend.</p>' +
+        '<ul class="road"><li>Reads the same services over REST, no server and no API key</li>' +
+            '<li>Answers the configurable side cannot compute</li>' +
+            '<li>Every completed game on The Slate links straight to its recap here</li></ul>' +
+        '<div class="cardgo">' +
+          '<a class="btn solid" href="'+ATLAS.ask+'" target="_blank" rel="noopener" ' +
+            'title="Opens Ask the Atlas in a new tab.">Open Ask the Atlas &rarr;</a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card youarehere">' +
+        '<div class="half-h"><span class="badge cus here">Custom &middot; you are here</span>' +
+          '<span class="badge role post">Post-game recaps</span></div>' +
+        '<h3 class="cardtitle">Tux&rsquo;s Take</h3>' +
+        '<p class="sub tiny" style="margin:0 0 12px">The same idea pointed <b>backward</b>. Ask the Atlas ' +
+        'tells you what to watch; this tells you what happened, and what a beagle made of it.</p>' +
+        '<ul class="road"><li>Cumulative archive, every week of the season</li>' +
+            '<li>An Aftermath Index and a Tux grade on every finished game</li>' +
+            '<li>Machine-written prose, labeled per row, numbers never computed by it</li></ul>' +
+        '<div class="cardgo"><span class="btn" style="border-color:var(--alert);color:var(--alert);' +
+          'background:rgba(242,100,48,.12);cursor:default">' +
+          nfmt(DB.games.length)+' games and counting</span></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="half-h"><span class="badge cus">Custom</span>' +
+          '<span class="badge role film">Analytics</span></div>' +
+        '<h3 class="cardtitle">The Film Room</h3>' +
+        '<p class="sub tiny" style="margin:0 0 12px">Relationship-first. Puts two different Atlas layers ' +
+        'on the same pair of axes and asks whether they have anything to do with each other. Does owning ' +
+        'people win games? What does the schedule cost?</p>' +
+        '<ul class="road"><li>Six questions plus The Lab - plot anything against anything</li>' +
+            '<li>Fourteen chart forms, all inline SVG, no chart library</li>' +
+            '<li>Every correlation prints its <code>n</code> and stops at &ldquo;tendency&rdquo;</li></ul>' +
+        '<div class="cardgo">' +
+          '<a class="btn solid" href="'+ATLAS.film+'" target="_blank" rel="noopener" ' +
+            'title="Opens The Film Room in a new tab.">Open The Film Room &rarr;</a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tiny dim" style="grid-column:1/-1;margin-top:-2px">Four surfaces, one data model, ' +
+        'one <code>game_id</code> join key. None of them replaces the others.</div>' +
+    '</div>' +
+
     '<div class="card">' +
       '<h3 class="qh">Start with a question <span>each one is a page, and each number below is read live</span></h3>' +
       '<div class="qcards" style="margin-top:14px">' + homeQuestions().map((x,i2) =>
@@ -1836,37 +1947,6 @@ function renderHome(el){
             '<span>'+esc(x.nl)+'</span></div>' +
           '<div class="go">Open '+esc(x.label)+' <i>&rarr;</i></div>' +
         '</button>').join('') + '</div>' +
-    '</div>' +
-
-    '<div class="card">' +
-      '<h3 class="qh">The CFB Atlas <span>three apps, one data model, one join key</span></h3>' +
-      '<div class="sibs" style="margin-top:14px">' +
-        '<div class="card sib"><span class="badge cfg">Configurable</span>' +
-          '<h4>The CFB Atlas Experience</h4>' +
-          '<p class="sub tiny">Layer-first. The authored half: nine web maps, four dashboards and the ' +
-          'Arcade popups that carry the narrative, the team colors and the placeholder rules.</p>' +
-          '<ul><li>Fan territory, recruiting geography, travel burden</li>' +
-              '<li>Changes are made by configuration, not code</li></ul>' +
-          '<div class="go"><a class="chip" href="'+ATLAS.exb+'" target="_blank" rel="noopener">Open the Experience &rarr;</a></div>' +
-        '</div>' +
-        '<div class="card sib"><span class="badge cus">Custom</span>' +
-          '<h4>Ask the Atlas</h4>' +
-          '<p class="sub tiny">Question-first, and it looks <b>forward</b>. Whose country do you live in, ' +
-          'who wins the argument, how hard is the road, what should you actually watch this weekend.</p>' +
-          '<ul><li>Reads the same services over REST</li>' +
-              '<li>Answers the configurable side cannot compute</li></ul>' +
-          '<div class="go"><a class="chip" href="'+ATLAS.ask+'" target="_blank" rel="noopener">Open Ask the Atlas &rarr;</a></div>' +
-        '</div>' +
-        '<div class="card sib youarehere"><span class="badge cus">Custom &middot; you are here</span>' +
-          '<h4 style="color:var(--alert)">Tux&rsquo;s Take</h4>' +
-          '<p class="sub tiny">The same idea pointed <b>backward</b>. Ask the Atlas tells you what to ' +
-          'watch; this tells you what happened, and what a beagle made of it.</p>' +
-          '<ul><li>Cumulative archive, every week of the season</li>' +
-              '<li>Machine-written prose, labeled per row</li></ul>' +
-          '<div class="go"><span class="chip" style="border-color:var(--alert);color:var(--alert)">' +
-            nfmt(DB.games.length)+' games and counting</span></div>' +
-        '</div>' +
-      '</div>' +
     '</div>' +
 
     weekBoard();
