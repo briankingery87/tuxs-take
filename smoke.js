@@ -15,6 +15,7 @@
 */
 const { chromium } = require('playwright');
 const path = require('path');
+const fs = require('fs');
 
 const BROWSER = process.env.PW_CHROME ||
   '/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell';
@@ -783,19 +784,90 @@ const RANKINGS = [].concat(
   check(/This page loaded/.test(fStamp), 'footer stamps when the page loaded');
   check(/\bET\b|EDT|EST/.test(fStamp), 'both stamps name the time zone: ' + fStamp.replace(/\s+/g,' ').trim());
 
-  /* NO BRITISH SPELLING. BK asked for this explicitly and it is easy to reintroduce. */
-  const BRIT = /\b(colour|colours|coloured|favourite|favourites|favoured|labelled|behaviour|centre|neighbour|organise|recognise|analyse|programme|travelled|modelled|defence|licence|whilst)\b/i;
+  /* ---- American spelling, enforced ----
+     BK asked for this explicitly, a British form is easy to type, and it is
+     impossible to spot by eye across half a megabyte. Two checks, because they
+     catch different things: the BUILT FILE catches comments and strings no page
+     happens to render, and the RENDERED PAGE catches copy that arrives through a
+     template literal or an attribute. The list is shared verbatim with
+     ask-the-atlas and film-room - if you add a word, add it in all three.
+     Already caught by it: "Greyed rows" in the Yard tooltip, "totalling" and
+     "emphasised" in the Long Season comments, "centralised" in the filter header.
+     Recap COPY is not covered here - that lives in the service and is policed by
+     the gate in 08b cell 9. */
+  const BRITISH = [
+  'aeroplane','afterwards','ageing','agonise','agonised','aluminium','amongst','analyse',
+  'analysed','analyses','analysing','apologise','apologised','appal','armour','artefact',
+  'artefacts','authorise','authorised','backwards','behaviour','behavioural','behaviours',
+  'burnt','calibre','cancelled','cancelling','capitalise','capitalised','categorisation',
+  'categorise','categorised','centralise','centralised','centre','centred','centres',
+  'centring','channelled','characterise','characterised','cheque','cheques','civilise',
+  'colonise','colonised','colour','coloured','colourful','colouring','colours',
+  'computerise','computerised','counselled','counselling','criticise','criticised',
+  'crystallise','crystallised','customise','customised','defence','defences','demeanour',
+  'democratise','demoralise','demoralised','deodorise','dependant','devitalise','digitise',
+  'digitised','downwards','dramatise','dramatised','draught','dreamt','economise',
+  'economised','emphasise','emphasised','emphasises','emphasising','endeavour','energise',
+  'energised','enrol','enrolment','equalise','equalised','equalled','familiarise',
+  'familiarised','fantasise','favour','favourable','favoured','favourite','favourites',
+  'favours','fertilise','fertilised','fibre','fibres','finalise','finalised','flavour',
+  'formalise','formalised','forwards','fossilise','fraternise','fuelled','fulfil',
+  'fulfilment','funnelled','gaol','generalise','generalised','glamour','grey','greyed',
+  'greying','greyish','greys','harbour','harmonise','harmonised','honour','honoured',
+  'honours','hospitalise','hospitalised','humanise','humanised','humour','hypnotise',
+  'idealise','idealised','idolise','idolised','immobilise','immunise','immunised',
+  'industrialise','initialise','initialised','instalment','itemise','itemised','jeopardise',
+  'jeopardised','jewellery','judgement','judgements','kerb','knelt','labelled','labelling',
+  'labour','leapt','learnt','legalise','legalised','levelled','levelling','licence',
+  'licences','litre','litres','localise','localised','lustre','magnetise','manoeuvre',
+  'manoeuvres','marginalise','marginalised','marvellous','materialise','materialised',
+  'maths','maximise','maximised','mechanise','mechanised','memorise','memorised',
+  'mesmerise','mesmerised','metabolise','metabolised','metre','metres','militarise',
+  'minimise','minimised','mislabelled','mobilise','mobilised','modelled','modelling',
+  'modernise','modernised','monopolise','monopolised','moralise','moralised','mould',
+  'moulded','moustache','nationalise','nationalised','naturalise','neighbour',
+  'neighbouring','neighbours','neutralise','neutralised','normalisation','normalise',
+  'normalised','normalises','normalising','odour','offence','offences','optimisation',
+  'optimise','optimised','organisation','organisations','organise','organised','organises',
+  'organising','paralyse','paralysed','patronise','patronised','penalise','penalised',
+  'personalise','personalised','plough','polarise','polarised','popularise','practise',
+  'practised','practising','pressurise','pressurised','pretence','prioritisation',
+  'prioritise','prioritised','prioritising','privatise','privatised','professionalise',
+  'programme','programmes','publicise','publicised','pulverise','pulverised','radicalise',
+  'randomise','randomised','rationalise','rationalised','realisation','realise','realised',
+  'realises','realising','recognise','recognised','recognises','recognising','relabelled',
+  'revolutionise','rigour','rivalled','rumour','sanitise','sanitised','satirise','saviour',
+  'savour','sceptic','sceptical','scrutinise','scrutinised','secularise','sensationalise',
+  'sensitise','sensitised','serialise','serialised','signalled','signalling','skilful',
+  'smoulder','smouldering','socialise','socialised','sombre','specialise','specialised',
+  'specialities','speciality','spectre','spelt','spiralled','splendour','stabilise',
+  'stabilised','standardise','standardised','sterilise','storey','storeys','subsidise',
+  'subsidised','sulphur','summarise','summarised','summarises','summarising','symbolise',
+  'symbolised','synchronise','synchronised','systematise','tantalise','tantalised',
+  'terrorise','terrorised','theatre','theatres','theorise','theorised','tokenise',
+  'tokenised','tokenising','totalled','totalling','towards','traumatise','traumatised',
+  'travelled','traveller','travellers','travelling','trivialise','trivialised','tunnelled',
+  'tyre','tyres','unionise','upwards','urbanise','utilise','utilised','valour','vandalise',
+  'vandalised','vaporise','verbalise','victimise','victimised','vigour','visualisation',
+  'visualise','visualised','vocalise','vulgarise','whilst','whisky','wilful'
+  ];
+
+  const builtSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const builtHits = BRITISH.filter(w => new RegExp('\\b' + w + '\\b', 'i').test(builtSrc));
+  check(builtHits.length === 0, 'the built file carries no British spelling' +
+    (builtHits.length ? ' :: found ' + builtHits.join(', ') : ''));
+
   for (const p of PAGES){
     await page.click('#nav button[data-mode="'+p+'"]');
     await page.waitForTimeout(300);
-    const bad2 = await page.evaluate(sel => {
-      const re = /\b(colour|colours|coloured|favourite|favourites|favoured|labelled|behaviour|centre|neighbour|organise|recognise|analyse|programme|travelled|modelled|defence|licence|whilst)\b/i;
+    const bad2 = await page.evaluate(([sel, words]) => {
+      const re = new RegExp('\\b(' + words.join('|') + ')\\b', 'i');
       const root = document.querySelector(sel);
       const hits = [];
       if (re.test(root.textContent)) hits.push('body text');
       root.querySelectorAll('[title]').forEach(n => { if (re.test(n.title)) hits.push('tooltip: ' + n.title.slice(0,40)); });
       return hits.slice(0,3);
-    }, '#m-'+p);
+    }, ['#m-'+p, BRITISH]);
     check(bad2.length === 0, 'no British spelling on ' + p + (bad2.length ? ' -> ' + bad2.join(' | ') : ''));
   }
 
@@ -838,7 +910,7 @@ const RANKINGS = [].concat(
   if (tot){
     check(/All \d+ weeks/.test(tot.cells[0]), 'it says how many weeks it covers: ' + tot.cells[0]);
     check(/avg/.test(tot.cells[1]),
-          'the Week Index is labelled an average, not a total: ' + tot.cells[1]);
+          'the Week Index is labeled an average, not a total: ' + tot.cells[1]);
     check(parseInt(tot.cells[2].replace(/,/g,''),10) === tot.games,
           'games add up (' + tot.cells[2] + ' vs ' + tot.games + ')');
     check(parseInt(tot.cells[3].replace(/,/g,''),10) === tot.points,

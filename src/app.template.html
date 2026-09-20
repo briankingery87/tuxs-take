@@ -294,7 +294,7 @@ button.mini:hover{border-color:var(--accent);color:var(--ink)}
 .cclab{font-size:12px;font-weight:900;color:var(--ink-2);text-align:center}
 /* A 640x300 viewBox stretched across a 1360px card renders its 10px axis text at
    21px - the labels end up shouting louder than the data. Cap it near its design
-   size and centre it; it still scales DOWN freely on a phone. */
+   size and center it; it still scales DOWN freely on a phone. */
 .chartwrap{margin-top:13px}
 .cscat{width:100%;max-width:760px;margin:0 auto;height:auto;display:block;overflow:visible}
 .cgrid{stroke:var(--line);stroke-width:1}
@@ -641,7 +641,7 @@ pre.beat{margin:0;background:rgba(0,0,0,.34);border:1px solid var(--line);border
 #drawer .x{position:absolute;top:13px;right:15px;background:none;border:1px solid var(--line-strong);
   border-radius:7px;width:30px;height:30px;cursor:pointer;color:var(--ink-2);font-size:16px;line-height:1}
 /* Share row. A game drawer now has a URL of its own, and a link nobody can find is
-   the same as no link, so it gets a labelled button rather than a bare address bar. */
+   the same as no link, so it gets a labeled button rather than a bare address bar. */
 .sharerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
 .sharerow .lk{font-size:11px;color:var(--ink-3);font-family:ui-monospace,Menlo,Consolas,monospace;
@@ -897,8 +897,8 @@ function vizColor(hex){
    crest for most of Division II and III. The Teams service is fed from the same place,
    so falling back to it changes nothing.
    So the app draws its own. teamMark() builds a monogram as an inline SVG data URI,
-   in the team's OWN primary colour, which the service does publish for nearly
-   everybody. It is a real identifier rather than a generic grey box - two teams on the
+   in the team's OWN primary color, which the service does publish for nearly
+   everybody. It is a real identifier rather than a generic gray box - two teams on the
    same row never look alike. There is no network request, so it cannot fail.
    It is also the onerror handler for every real logo: an ESPN URL that 404s, or is
    blocked as mixed content, degrades to the monogram instead of to a hole. */
@@ -1117,7 +1117,7 @@ function teamMeta(id, fallbackSchool, fallbackConf){
   return { school: has(t.school) ? t.school : (fallbackSchool || ''),
            conf:   has(t.conference) ? t.conference : (fallbackConf || ''),
            logo:   has(t.logo_url) ? t.logo_url : null,
-           /* the monogram needs the team's own colours, or every unlogo'd school in
+           /* the monogram needs the team's own colors, or every unlogo'd school in
               Division III comes out the same shade of nothing */
            color:  has(t.primary_color) ? t.primary_color : null,
            textOn: has(t.text_color) ? t.text_color : null };
@@ -1141,7 +1141,7 @@ function inProgressWeek(){
    BK asked for the same pair on The Aftermath, The Dig and The Yard, with FBS on by
    default and the conference list CASCADING off the division. Written once here so
    the three pages cannot drift apart, which is exactly what happened to the week
-   selector before it was centralised.
+   selector before it was centralized.
    A game is kept if EITHER side matches - an FBS team hosting an FCS team is an FBS
    game to a reader, and dropping it would quietly remove most of September. */
 const DIV_LABEL = { FBS:'FBS', FCS:'FCS' };
@@ -1682,7 +1682,7 @@ function pollBoardBody(set){
     '<div class="boardhead pollhead">' +
       '<span title="Where the voters had this team this week. The arrow underneath is the move from the previous poll - new means it was unranked.">#</span>' +
       '<span title="The ranked team, and the conference it plays in.">Team</span>' +
-      '<span title="What that team did in this week of Tux’s archive. Greyed rows had a bye, or a game the pipeline does not recap, so there is nothing to open.">Result</span>' +
+      '<span title="What that team did in this week of Tux’s archive. Grayed rows had a bye, or a game the pipeline does not recap, so there is nothing to open.">Result</span>' +
       '<span title="The Aftermath Index of the game they played, 0-100. A team can be ranked first and still have had the dullest afternoon on the board.">Aftermath</span>' +
       '<span title="The one thing the recap was written about, and Tux’s letter grade for the game.">Angle &amp; grade</span>' +
     '</div>' +
@@ -2123,7 +2123,7 @@ function drawDig(){
   $$('#dg-head th').forEach(th => {
     const on = th.dataset.k === DIG.sort;
     th.classList.toggle('s', on);
-    /* SORT ARROWS (2026-09-18, BK). The active column was marked by colour alone,
+    /* SORT ARROWS (2026-09-18, BK). The active column was marked by color alone,
        which says WHICH column but never which DIRECTION - and on a table whose whole
        point is "click again to flip", the direction is the half that matters. */
     const car = th.querySelector('.car');
@@ -2386,10 +2386,10 @@ function teamStats(){
 }
 /* THE SEASON LINE (2026-09-18, BK).
    A table of weeks with no bottom line makes the reader add up ten columns in their
-   head. Counting columns SUM; the Week Index is a mean of means and is labelled as an
+   head. Counting columns SUM; the Week Index is a mean of means and is labeled as an
    average rather than being silently added up, because a total Week Index would be a
    meaningless number that still looks like a real one. "Chalk broken" carries both
-   halves of its fraction so the ratio survives the totalling. */
+   halves of its fraction so the ratio survives the totaling. */
 function seasonTotalsRow(ws){
   if (ws.length < 2) return '';
   const sum = k => ws.reduce((a,w) => a + (w[k]||0), 0);
@@ -2419,9 +2419,9 @@ function seasonTotalsRow(ws){
        accent hue re-stepped so its darkest step still clears the panel behind it -
        the existing map ramp (the tan/brown Tux scale) fails contrast on this
        background at 1.19:1, which is why it is not reused here.
-     - Nominal categories get one colour with the point of interest emphasised,
+     - Nominal categories get one color with the point of interest emphasized,
        never a value-ramp, which would double-encode bar length as hue.
-     - Every mark carries its own hover text. Text stays in ink tokens; colour is
+     - Every mark carries its own hover text. Text stays in ink tokens; color is
        carried by the mark beside it, never by the number.
    The ramp was checked with the palette validator rather than by eye:
    monotone lightness, gaps >= 0.06, single hue (9 deg spread), darkest step 2.28:1
@@ -2762,7 +2762,7 @@ const CONF = { div:null, sort:'idx', dir:-1 };
 /* divisionsPresent() used to live here. It now sits with the shared division and
    conference filter (section 3c) because three other pages need the same list, and a
    notebook-side bug in this project has already been caused once by the same helper
-   being bound in two places. One definition, one behaviour. */
+   being bound in two places. One definition, one behavior. */
 
 function confStats(div){
   const by = new Map();
