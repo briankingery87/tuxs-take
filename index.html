@@ -3988,12 +3988,12 @@ function renderCouch(el){
           'one narrative <b>angle</b> the game qualifies for, assigned by rule - upset, blowout, rockfight, ' +
           'nailbiter, comeback, shootout and so on, tested in that order so a game is about one thing. ' +
           'Alongside it goes a <b>whitelist of every number that recap is allowed to contain</b>.') +
-        pipeStep('4', 'The model writes, on the free tier',
-          'The beat sheet and a fixed style card go to <b>Groq</b>, currently running ' +
-          '<code>openai/gpt-oss-120b</code>, on its free tier - rate limited rather than metered, so the ' +
-          'season costs nothing. The notebook paces itself against a measured rolling token window rather ' +
-          'than sleeping blindly, and falls back down a list of models if one is retired. Which engine and ' +
-          'which model wrote any given recap is stored on the row and shown in that game\u2019s side panel.') +
+        pipeStep('4', 'A model writes, from the same card',
+          'Through week 13 the beat sheet and a fixed style card went to <b>Groq</b>, running ' +
+          '<code>openai/gpt-oss-120b</code> on its free tier. From week 14 on, <b>Claude</b> (Anthropic) ' +
+          'writes from the same beat sheet and the same style card, and every recap still has to pass the ' +
+          'same gate below. Which engine and which model wrote any given recap is stored on the row and ' +
+          'shown in that game\u2019s side panel.') +
         pipeStep('5', 'A gate reads it back',
           'Every finished recap is checked before it is kept. It is rejected for a number that was not on ' +
           'the whitelist, <b>including numbers spelled as words</b> - \u201cthe last twelve minutes\u201d is ' +
